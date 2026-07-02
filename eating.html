@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>吃什么</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg1: #fff7ed;
+      --bg2: #ffe4e6;
+      --bg3: #fef3c7;
+      --text: #2a1b13;
+      --muted: #80685c;
+      --primary: #ff7a1a;
+      --primary2: #ff4d6d;
+      --card: rgba(255, 255, 255, 0.72);
+      --border: rgba(255, 122, 26, 0.18);
+      --shadow: 0 24px 70px rgba(150, 70, 20, 0.18);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 14% 18%, rgba(255, 255, 255, 0.9), transparent 24%),
+        radial-gradient(circle at 86% 10%, rgba(255, 199, 125, 0.5), transparent 28%),
+        linear-gradient(135deg, var(--bg1), var(--bg2) 52%, var(--bg3));
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(2px);
+      opacity: 0.34;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::before {
+      width: 300px;
+      height: 300px;
+      right: -100px;
+      bottom: 12%;
+      background: rgba(255, 122, 26, 0.26);
+    }
+
+    body::after {
+      width: 230px;
+      height: 230px;
+      left: -90px;
+      top: 18%;
+      background: rgba(255, 77, 109, 0.18);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 26px 14px;
+    }
+
+    .phone {
+      width: min(430px, 100%);
+      min-height: 760px;
+      border-radius: 38px;
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen {
+      min-height: 724px;
+      border-radius: 30px;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      padding: 24px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: 1px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ff7a1a, #ff4d6d);
+      box-shadow: 0 12px 22px rgba(255, 105, 55, 0.28);
+      color: white;
+      font-size: 22px;
+    }
+
+    .vip-pill {
+      border: 0;
+      color: #fff;
+      background: linear-gradient(135deg, #2a1b13, #67412d);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(42, 27, 19, 0.14);
+    }
+
+    .vip-pill.off {
+      background: linear-gradient(135deg, #ff8a24, #ff4d6d);
+    }
+
+    .page {
+      display: none;
+      animation: fadeUp 0.36s ease both;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 40px;
+      line-height: 1.08;
+      letter-spacing: -1px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.18;
+    }
+
+    .sub {
+      color: var(--muted);
+      line-height: 1.8;
+      margin: 14px 0 22px;
+      font-size: 15px;
+    }
+
+    .hero-card {
+      padding: 22px;
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(255,255,255,.88), rgba(255,255,255,.52));
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 45px rgba(255, 122, 26, 0.12);
+      margin-bottom: 18px;
+    }
+
+    .meal-grid,
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .meal-btn,
+    .choice-btn {
+      min-height: 118px;
+      border: 0;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--text);
+      font-size: 22px;
+      font-weight: 900;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 18px 36px rgba(120, 70, 30, 0.1);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .meal-btn:hover,
+    .choice-btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 24px 45px rgba(120, 70, 30, 0.16);
+    }
+
+    .meal-btn::after,
+    .choice-btn::after {
+      content: "";
+      position: absolute;
+      inset: auto -26px -44px auto;
+      width: 110px;
+      height: 110px;
+      border-radius: 999px;
+      background: rgba(255, 122, 26, 0.14);
+    }
+
+    .emoji {
+      display: block;
+      font-size: 34px;
+      margin-bottom: 10px;
+    }
+
+    .choice-btn {
+      min-height: 146px;
+      text-align: left;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .choice-title {
+      font-size: 23px;
+      font-weight: 950;
+    }
+
+    .choice-desc {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      font-weight: 600;
+    }
+
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 22px;
+      padding: 16px 18px;
+      font-size: 18px;
+      font-weight: 900;
+      color: white;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      box-shadow: 0 18px 30px rgba(255, 92, 46, 0.26);
+      transition: transform .18s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn.secondary {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: none;
+      border: 1px solid rgba(120, 70, 30, 0.12);
+    }
+
+    .actions {
+      display: grid;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    textarea,
+    input {
+      width: 100%;
+      border: 1px solid rgba(120, 70, 30, 0.16);
+      outline: none;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--text);
+      font-size: 16px;
+      padding: 16px;
+      font-family: inherit;
+      resize: none;
+      box-shadow: inset 0 3px 10px rgba(120, 70, 30, 0.04);
+    }
+
+    textarea {
+      min-height: 190px;
+      line-height: 1.7;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      margin: 10px 0 0;
+    }
+
+    .loader-wrap {
+      min-height: 500px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .dish-window {
+      width: 100%;
+      height: 124px;
+      border-radius: 30px;
+      display: grid;
+      place-items: center;
+      margin: 30px 0;
+      background: linear-gradient(145deg, rgba(255,255,255,.9), rgba(255,255,255,.5));
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 24px 55px rgba(255, 122, 26, 0.12);
+    }
+
+    .dish-window::before,
+    .dish-window::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 24px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .dish-window::before {
+      top: 0;
+      background: linear-gradient(to bottom, rgba(255,255,255,.9), transparent);
+    }
+
+    .dish-window::after {
+      bottom: 0;
+      background: linear-gradient(to top, rgba(255,255,255,.9), transparent);
+    }
+
+    .rolling-dish {
+      font-size: 32px;
+      font-weight: 950;
+      color: #ff6417;
+      transform: scale(1);
+      animation: pulse 0.42s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(0.96); opacity: 0.72; }
+      to { transform: scale(1.04); opacity: 1; }
+    }
+
+    .dots {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .dots i {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #ff7a1a;
+      animation: dot 0.8s ease infinite alternate;
+    }
+
+    .dots i:nth-child(2) { animation-delay: .16s; }
+    .dots i:nth-child(3) { animation-delay: .32s; }
+
+    @keyframes dot {
+      from { transform: translateY(0); opacity: .35; }
+      to { transform: translateY(-8px); opacity: 1; }
+    }
+
+    .result-card {
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .result-title {
+      font-size: 30px;
+      font-weight: 950;
+      margin-bottom: 22px;
+    }
+
+    .result-name {
+      font-size: 54px;
+      line-height: 1.15;
+      font-weight: 1000;
+      color: #ff6417;
+      text-shadow: 0 12px 26px rgba(255, 100, 23, 0.18);
+      word-break: break-word;
+    }
+
+    .vip-tip {
+      margin-top: 26px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .back-link {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+      cursor: pointer;
+      padding: 10px 0;
+      margin-top: 4px;
+    }
+
+    .modal-mask {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: rgba(42, 27, 19, .28);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-mask.show {
+      display: flex;
+    }
+
+    .modal {
+      width: min(360px, 100%);
+      border-radius: 30px;
+      padding: 24px;
+      background: rgba(255, 255, 255, .94);
+      box-shadow: 0 28px 90px rgba(42, 27, 19, .25);
+      animation: pop .24s ease both;
+    }
+
+    @keyframes pop {
+      from { transform: scale(.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal h3 {
+      margin: 0 0 10px;
+      font-size: 24px;
+    }
+
+    .modal p {
+      margin: 0 0 16px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(30px);
+      background: rgba(42, 27, 19, .9);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 20;
+      transition: .25s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .tagline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 7px 12px;
+      color: #ff6417;
+      background: rgba(255, 122, 26, .1);
+      font-weight: 900;
+      margin-bottom: 16px;
+    }
+
+    .mini-status {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    @media (max-width: 460px) {
+      .app {
+        padding: 0;
+      }
+
+      .phone {
+        min-height: 100vh;
+        border-radius: 0;
+        padding: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .screen {
+        min-height: 100vh;
+        border-radius: 0;
+        padding: 22px 18px;
+      }
+
+      h1 {
+        font-size: 36px;
+      }
+
+      .result-name {
+        font-size: 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="phone">
+      <section class="screen">
+        <div class="topbar">
+          <div class="brand"><span class="logo">🍜</span><span>吃什么</span></div>
+          <button id="vipBtn" class="vip-pill off" type="button">VIP 激活</button>
+        </div>
+
+        <section id="pageMeal" class="page active">
+          <div class="hero-card">
+            <span class="tagline">今天也要好好吃饭</span>
+            <h1>先选一顿饭</h1>
+            <p class="sub">早餐、午餐、晚餐、夜宵。选完后自动进入下一步。</p>
+          </div>
+
+          <div class="meal-grid">
+            <button class="meal-btn" type="button" data-meal="早餐"><span class="emoji">🌤️</span>早餐</button>
+            <button class="meal-btn" type="button" data-meal="午餐"><span class="emoji">🍱</span>午餐</button>
+            <button class="meal-btn" type="button" data-meal="晚餐"><span class="emoji">🌙</span>晚餐</button>
+            <button class="meal-btn" type="button" data-meal="夜宵"><span class="emoji">✨</span>夜宵</button>
+          </div>
+        </section>
+
+        <section id="pageMode" class="page">
+          <div class="hero-card">
+            <span class="tagline">选择方式</span>
+            <h2>今天交给命运安排</h2>
+            <p class="sub">选择一种方式，然后点击开始。</p>
+          </div>
+
+          <div class="choice-grid">
+            <button id="randomModeBtn" class="choice-btn" type="button">
+              <span class="choice-title">🎲 随机选择</span>
+              <span class="choice-desc">快速滚动，直接开始。</span>
+            </button>
+            <button id="customModeBtn" class="choice-btn" type="button">
+              <span class="choice-title">🎡 自定义转盘</span>
+              <span class="choice-desc">输入你想放进转盘的内容。</span>
+            </button>
+          </div>
+
+          <div class="actions">
+            <button class="btn secondary" type="button" onclick="goPage('pageMeal')">重新选择餐次</button>
+          </div>
+        </section>
+
+        <section id="pageRandom" class="page">
+          <div class="hero-card">
+            <span class="tagline">随机选择</span>
+            <h2>准备开始</h2>
+            <p class="sub">点击开始后进入生成动画。</p>
+          </div>
+
+          <div class="actions">
+            <button class="btn" type="button" onclick="startGenerate('random')">开始</button>
+            <button class="btn secondary" type="button" onclick="goPage('pageMode')">返回</button>
+          </div>
+        </section>
+
+        <section id="pageCustom" class="page">
+          <div class="hero-card">
+            <span class="tagline">自定义转盘</span>
+            <h2>写下你的选择</h2>
+            <p class="sub">支持每行一个，也支持用逗号、顿号、空格等分隔。</p>
+          </div>
+
+          <textarea id="customInput" placeholder="例如：炸鸡、烧烤、螺蛳粉&#10;也可以每行写一个"></textarea>
+          <p class="hint">没有填写时，会自动使用系统内置内容。</p>
+
+          <div class="actions">
+            <button class="btn" type="button" onclick="startGenerate('custom')">开始</button>
+            <button class="btn secondary" type="button" onclick="goPage('pageMode')">返回</button>
+          </div>
+        </section>
+
+        <section id="pageLoading" class="page">
+          <div class="loader-wrap">
+            <span class="tagline">正在生成</span>
+            <h2>命运的筷子正在转动</h2>
+            <div class="dish-window">
+              <div id="rollingDish" class="rolling-dish">麻辣烫</div>
+            </div>
+            <div class="dots"><i></i><i></i><i></i></div>
+          </div>
+        </section>
+
+        <section id="pageResult" class="page">
+          <div class="result-card">
+            <div class="result-title">我建议你一会儿吃--</div>
+            <div id="resultName" class="result-name">早餐</div>
+            <div id="vipTip" class="vip-tip">建议开通 VIP。</div>
+          </div>
+
+          <div class="actions">
+            <button class="btn" type="button" onclick="goPage('pageMeal')">再来一次</button>
+            <button class="btn secondary" type="button" onclick="goPage('pageMode')">返回选择方式</button>
+          </div>
+        </section>
+
+        <div id="statusText" class="mini-status"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="vipModal" class="modal-mask">
+    <div class="modal">
+      <h3>VIP 激活</h3>
+      <p>请输入邀请码完成激活。</p>
+      <input id="vipCode" type="text" inputmode="numeric" placeholder="请输入邀请码" />
+      <div class="actions">
+        <button class="btn" type="button" onclick="activateVip()">确认激活</button>
+        <button class="btn secondary" type="button" onclick="closeVipModal()">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const pages = ["pageMeal", "pageMode", "pageRandom", "pageCustom", "pageLoading", "pageResult"];
+
+    const builtInDishes = {
+      "早餐": ["豆浆油条", "小笼包", "三明治", "肠粉", "煎饼果子", "粥", "馄饨", "面包牛奶", "鸡蛋灌饼", "热干面"],
+      "午餐": ["黄焖鸡米饭", "麻辣烫", "牛肉面", "盖浇饭", "水饺", "烤肉饭", "酸菜鱼", "沙县套餐", "咖喱饭", "炒粉"],
+      "晚餐": ["火锅", "烧烤", "日料", "螺蛳粉", "烤鱼", "冒菜", "东北菜", "砂锅粥", "韩式拌饭", "羊肉汤"],
+      "夜宵": ["炸鸡", "烧烤", "螺蛳粉", "小龙虾", "关东煮", "泡面", "烤冷面", "串串", "炒饭", "卤味"]
+    };
+
+    const rollingPool = [
+      "麻辣烫", "火锅", "烤肉饭", "螺蛳粉", "炸鸡", "牛肉面", "烧烤", "小笼包",
+      "黄焖鸡", "煎饼果子", "砂锅粥", "咖喱饭", "酸菜鱼", "馄饨", "肠粉", "串串"
+    ];
+
+    let selectedMeal = "";
+    let currentMode = "random";
+    let isVip = localStorage.getItem("eatWhatVip") === "1";
+    let rollingTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function goPage(id) {
+      pages.forEach(pageId => $(pageId).classList.remove("active"));
+      $(id).classList.add("active");
+      updateStatus();
+    }
+
+    function updateStatus() {
+      const status = isVip ? "当前状态：VIP 已激活" : "当前状态：普通版";
+      $("statusText").textContent = status;
+      $("vipBtn").textContent = isVip ? "关闭 VIP" : "VIP 激活";
+      $("vipBtn").classList.toggle("off", !isVip);
+    }
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1600);
+    }
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function parseCustomInput() {
+      const raw = $("customInput").value.trim();
+      if (!raw) return [];
+      return raw
+        .split(/[\n,，、;；\s]+/g)
+        .map(item => item.trim())
+        .filter(Boolean);
+    }
+
+    function startGenerate(mode) {
+      currentMode = mode;
+      goPage("pageLoading");
+
+      let i = 0;
+      clearInterval(rollingTimer);
+      rollingTimer = setInterval(() => {
+        const pool = currentMode === "custom" && parseCustomInput().length
+          ? parseCustomInput()
+          : rollingPool;
+        $("rollingDish").textContent = pool[i % pool.length] || pick(rollingPool);
+        i++;
+      }, 80);
+
+      setTimeout(() => {
+        clearInterval(rollingTimer);
+        showResult();
+      }, 2300);
+    }
+
+    function showResult() {
+      let finalText = selectedMeal;
+
+      if (isVip) {
+        if (currentMode === "custom") {
+          const custom = parseCustomInput();
+          finalText = custom.length ? pick(custom) : pick(builtInDishes[selectedMeal] || rollingPool);
+        } else {
+          finalText = pick(builtInDishes[selectedMeal] || rollingPool);
+        }
+      }
+
+      $("resultName").textContent = finalText;
+      $("vipTip").style.display = isVip ? "none" : "block";
+      goPage("pageResult");
+    }
+
+    function openVipModal() {
+      $("vipCode").value = "";
+      $("vipModal").classList.add("show");
+      setTimeout(() => $("vipCode").focus(), 80);
+    }
+
+    function closeVipModal() {
+      $("vipModal").classList.remove("show");
+    }
+
+    function activateVip() {
+      const code = $("vipCode").value.trim();
+      if (code === "666") {
+        isVip = true;
+        localStorage.setItem("eatWhatVip", "1");
+        closeVipModal();
+        updateStatus();
+        toast("VIP 已激活");
+      } else {
+        toast("邀请码不正确");
+      }
+    }
+
+    document.querySelectorAll(".meal-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedMeal = btn.dataset.meal;
+        goPage("pageMode");
+      });
+    });
+
+    $("randomModeBtn").addEventListener("click", () => goPage("pageRandom"));
+    $("customModeBtn").addEventListener("click", () => goPage("pageCustom"));
+
+    $("vipBtn").addEventListener("click", () => {
+      if (isVip) {
+        isVip = false;
+        localStorage.removeItem("eatWhatVip");
+        updateStatus();
+        toast("已关闭 VIP");
+      } else {
+        openVipModal();
+      }
+    });
+
+    $("vipModal").addEventListener("click", (e) => {
+      if (e.target.id === "vipModal") closeVipModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeVipModal();
+      if (e.key === "Enter" && $("vipModal").classList.contains("show")) activateVip();
+    });
+
+    updateStatus();
+  </script>
+</body>
+</html>
